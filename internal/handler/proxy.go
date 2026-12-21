@@ -14,8 +14,10 @@ import (
 )
 
 const (
-	cacheTTL  = 5 * time.Second
-	userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/81.0.4044.138 Safari/537.36"
+	cacheTTL = 5 * time.Second
+	// HN rejects item pages with "419 Sorry" when a browser User-Agent is
+	// sent from a non-browser (Go net/http) client, so identify honestly.
+	userAgent = "DarkHN (+https://github.com/jrgp/darkhn)"
 )
 
 // HTTPClient is the interface satisfied by *http.Client, allowing injection of
@@ -124,6 +126,7 @@ func (p *Proxy) Handle(w http.ResponseWriter, r *http.Request) {
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
+		log.Printf("upstream returned %d for %s", resp.StatusCode, mirrorURL)
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.WriteHeader(resp.StatusCode)
 		if resp.StatusCode == http.StatusNotFound {
